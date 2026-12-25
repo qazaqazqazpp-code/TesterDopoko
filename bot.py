@@ -14,6 +14,7 @@ from telegram.ext import (
 )
 
 BOT_TOKEN = "6477046912:AAEiX6nK57suerrzpV2rNpfJnAKKaOKmNA8"
+API_BASE = "https://api.anyone.ai/v1"  # адрес шлюза, если он другой - поменяй здесь
 TG_LIMIT = 4000
 CODE_RE = re.compile(r"```(\w+)?\n(.*?)```", re.S)
 EXT = {
@@ -35,12 +36,11 @@ async def fetch_models(provider: str, key: str) -> list[str]:
     async with httpx.AsyncClient(timeout=30) as c:
         if provider == "openai":
             r = await c.get(
-                "https://api.openai.com/v1/models",
+                f"{API_BASE}/models",
                 headers={"Authorization": f"Bearer {key}"},
             )
             r.raise_for_status()
-            ids = [m["id"] for m in r.json()["data"]]
-            return sorted(i for i in ids if i.startswith(("gpt", "o1", "o3", "o4")))
+            return sorted(m["id"] for m in r.json()["data"])
         r = await c.get(
             "https://api.anthropic.com/v1/models",
             headers={"x-api-key": key, "anthropic-version": "2023-06-01"},
@@ -53,7 +53,7 @@ async def chat(provider: str, key: str, model: str, messages: list[dict]) -> str
     async with httpx.AsyncClient(timeout=120) as c:
         if provider == "openai":
             r = await c.post(
-                "https://api.openai.com/v1/chat/completions",
+                f"{API_BASE}/chat/completions",
                 headers={"Authorization": f"Bearer {key}"},
                 json={"model": model, "messages": messages},
             )
@@ -102,6 +102,8 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
     text = update.message.text.strip()
     provider = detect_provider(text)
+    if not provider and "provider" not in context.user_data and " " not in text and len(text) > 20:
+        provider = "openai"  # шлюз работает в формате OpenAI
 
     if provider:
         try:
