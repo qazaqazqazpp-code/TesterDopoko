@@ -13,7 +13,7 @@ from telegram.ext import (
     filters,
 )
 
-BOT_TOKEN = os.environ["6477046912:AAEiX6nK57suerrzpV2rNpfJnAKKaOKmNA8"]
+BOT_TOKEN = "6477046912:AAEiX6nK57suerrzpV2rNpfJnAKKaOKmNA8"
 TG_LIMIT = 4000
 CODE_RE = re.compile(r"```(\w+)?\n(.*?)```", re.S)
 EXT = {
