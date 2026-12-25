@@ -14,7 +14,7 @@ from telegram.ext import (
 )
 
 BOT_TOKEN = "6477046912:AAEiX6nK57suerrzpV2rNpfJnAKKaOKmNA8"
-API_BASE = "https://api.anyone.ai/v1"  # адрес шлюза, если он другой - поменяй здесь
+API_BASE = "https://anymodel.org/v1"
 TG_LIMIT = 4000
 CODE_RE = re.compile(r"```(\w+)?\n(.*?)```", re.S)
 EXT = {
@@ -114,7 +114,7 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if not models:
             await update.message.reply_text("Ключ рабочий, но моделей не найдено.")
             return
-        context.user_data.update(provider=provider, key=text, history=[], models=models[:30])
+        context.user_data.update(provider=provider, key=text, history=[], models=models[:90])
         try:
             await update.message.delete()
         except Exception:
